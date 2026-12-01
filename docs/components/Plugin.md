@@ -71,7 +71,28 @@ The plugin's entry component receives exactly the custom props passed to `<Plugi
 
 ### Typing the props
 
-Neither `@dhis2/app-runtime` nor the host apps export TypeScript types for the props a plugin receives: `<Plugin>` accepts any custom props. Define a props type for your plugin and use it in both the plugin's entry component and, if you control it, the host. For the props passed by the core apps, see the [Capture plugin](/docs/capture-plugins/developer/getting-started) and [Dashboard plugin](/docs/dashboard-plugins/developer/getting-started) documentation.
+Neither `@dhis2/app-runtime` nor the host apps export TypeScript types for the props a plugin receives. Define a props type for your plugin and use it in both the plugin's entry component and, if you control it, the host.
+
+The published TypeScript type of `<Plugin>` only declares `pluginSource`, `pluginShortName`, `height`, `width`, `className`, `clientWidth` and `onLoad`, so in a TypeScript host, `onError`, `showAlertsInPlugin` and custom props are forwarded at runtime but rejected by the compiler. Widen the type with your plugin's props:
+
+```tsx
+import { Plugin } from '@dhis2/app-runtime/experimental'
+import type { ComponentProps, FC } from 'react'
+
+type MyPluginProps = {
+    numberToPass: string
+    callbackToPass: (args: { name: string }) => void
+}
+
+const MyPlugin = Plugin as FC<
+    ComponentProps<typeof Plugin> & {
+        onError?: (error: unknown) => void
+        showAlertsInPlugin?: boolean
+    } & MyPluginProps
+>
+```
+
+Importing `@dhis2/app-runtime/experimental` relies on the package's `exports` map, so TypeScript needs `"moduleResolution": "bundler"` (or `node16`/`nodenext`) rather than `node`. For the props passed by the core apps, see the [Capture plugin](/docs/capture-plugins/developer/getting-started) and [Dashboard plugin](/docs/dashboard-plugins/developer/getting-started) documentation.
 
 ## Extended example
 
