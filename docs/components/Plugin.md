@@ -96,7 +96,7 @@ Without a type argument, any custom props are accepted. The `PluginProps` and `P
 
 :::note Older versions
 
-Before this change, the `Plugin` type only declared `pluginSource`, `pluginShortName`, `height`, `width`, `className`, `clientWidth` and `onLoad`, so custom props, `onError` and `showAlertsInPlugin` were rejected by the compiler, and `@dhis2/app-runtime/experimental` could only be resolved with `"moduleResolution": "bundler"` (or `node16`/`nodenext`). On those versions, cast the component: `Plugin as React.FC<React.ComponentProps<typeof Plugin> & MyPluginProps>`.
+In `@dhis2/app-runtime` 3.17.6 and earlier, the `Plugin` type only declared `pluginSource`, `pluginShortName`, `height`, `width`, `className`, `clientWidth` and `onLoad`, so custom props, `onError` and `showAlertsInPlugin` were rejected by the compiler, and `@dhis2/app-runtime/experimental` could only be resolved with `"moduleResolution": "bundler"` (or `node16`/`nodenext`). On those versions, cast the component: `Plugin as React.FC<React.ComponentProps<typeof Plugin> & MyPluginProps>`.
 
 :::
 
