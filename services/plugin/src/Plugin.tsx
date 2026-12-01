@@ -75,7 +75,7 @@ export type PluginProps = {
  * `<Plugin<MyPluginProps> pluginShortName="my-plugin" value={value} />`
  */
 export type PluginComponentProps<
-    TPluginProps extends Record<string, unknown> = Record<string, unknown>,
+    TPluginProps extends object = Record<string, unknown>,
 > = PluginProps & TPluginProps
 
 const appsInfoQuery = {
@@ -98,9 +98,7 @@ const getPluginEntryPoint = ({
     )?.pluginLaunchUrl
 }
 
-export const Plugin = <
-    TPluginProps extends Record<string, unknown> = Record<string, unknown>,
->({
+export const Plugin = <TPluginProps extends object = Record<string, unknown>>({
     pluginSource,
     pluginShortName,
     onLoad,
