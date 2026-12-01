@@ -95,8 +95,12 @@ const MyApp = () => (
 Without a type argument, any custom props are accepted. The `PluginProps` and `PluginComponentProps<TPluginProps>` types are also exported from `@dhis2/app-runtime/experimental`.
 
 :::note Older versions
+
 Before this change, the `Plugin` type only declared `pluginSource`, `pluginShortName`, `height`, `width`, `className`, `clientWidth` and `onLoad`, so custom props, `onError` and `showAlertsInPlugin` were rejected by the compiler, and `@dhis2/app-runtime/experimental` could only be resolved with `"moduleResolution": "bundler"` (or `node16`/`nodenext`). On those versions, cast the component: `Plugin as React.FC<React.ComponentProps<typeof Plugin> & MyPluginProps>`.
-::: For the props passed by the core apps, see the [Capture plugin](/docs/capture-plugins/developer/getting-started) and [Dashboard plugin](/docs/dashboard-plugins/developer/getting-started) documentation.
+
+:::
+
+For the props passed by the core apps, see the [Capture plugin](/docs/capture-plugins/developer/getting-started) and [Dashboard plugin](/docs/dashboard-plugins/developer/getting-started) documentation.
 
 ## Extended example
 
