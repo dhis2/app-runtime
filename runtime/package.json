@@ -17,6 +17,13 @@
             "types": "./build/types/experimental.d.ts"
         }
     },
+    "typesVersions": {
+        "*": {
+            "experimental": [
+                "./build/types/experimental.d.ts"
+            ]
+        }
+    },
     "repository": {
         "type": "git",
         "url": "https://github.com/dhis2/app-runtime.git",

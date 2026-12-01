@@ -12,7 +12,7 @@ import React, {
 } from 'react'
 import PluginError from './PluginError'
 
-type PluginProps = {
+export type PluginProps = {
     /** URL to provide to iframe `src` */
     pluginSource?: string
     /**
@@ -52,11 +52,31 @@ type PluginProps = {
      * case.
      */
     clientWidth?: string | number
-    /** Props that will be sent to the plugin */
-    propsToPassNonMemoized?: any
     /** Event callback that will be called during the iframe's Load event */
     onLoad?: ReactEventHandler<HTMLIFrameElement>
+    /**
+     * Called when the plugin hits its error boundary. It is sent to the
+     * plugin, where the app-platform plugin wrapper calls it; it is not
+     * passed on to the plugin's own component
+     */
+    onError?: (error: unknown) => void
+    /**
+     * If `true`, alerts raised by the plugin are shown inside the iframe
+     * instead of by this app. Defaults to `false`; like `onError`, it is
+     * handled by the plugin wrapper and not passed on to the plugin component
+     */
+    showAlertsInPlugin?: boolean
 }
+
+/**
+ * Props for the `Plugin` component: the props above plus any custom props,
+ * which are sent to the plugin. Pass the plugin's props type as the type
+ * argument to have them type-checked, e.g.
+ * `<Plugin<MyPluginProps> pluginShortName="my-plugin" value={value} />`
+ */
+export type PluginComponentProps<
+    TPluginProps extends Record<string, unknown> = Record<string, unknown>,
+> = PluginProps & TPluginProps
 
 const appsInfoQuery = {
     apps: {
@@ -78,7 +98,9 @@ const getPluginEntryPoint = ({
     )?.pluginLaunchUrl
 }
 
-export const Plugin = ({
+export const Plugin = <
+    TPluginProps extends Record<string, unknown> = Record<string, unknown>,
+>({
     pluginSource,
     pluginShortName,
     onLoad,
@@ -87,7 +109,7 @@ export const Plugin = ({
     className,
     clientWidth,
     ...propsToPassNonMemoized
-}: PluginProps): JSX.Element => {
+}: PluginComponentProps<TPluginProps>): JSX.Element => {
     const iframeRef = useRef<HTMLIFrameElement>(null)
 
     const { add: alertsAdd } = useContext(AlertsManagerContext)
