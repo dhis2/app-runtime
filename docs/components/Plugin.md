@@ -67,6 +67,41 @@ const MyPlugin = (propsFromParent) => {
 
 You can specify pass any other props on the `<Plugin>` component and these will be passed down to the plugin (provided it was built with app-platform). When props are updated, they will be passed back down to the plugin. This mimics the behaviour of a normal React component, and hence you should provide stable references as needed to prevent rerendering.
 
+The plugin's entry component receives exactly the custom props passed to `<Plugin>`. The reserved props above, and the internal props the `<Plugin>` component uses to communicate with the plugin (such as `alertsAdd`, `setPluginHeight`, `setPluginWidth` and `setInErrorState`), are removed before the props reach the plugin.
+
+### Typing the props
+
+Neither `@dhis2/app-runtime` nor the host apps export TypeScript types for the props a plugin receives. Define a props type for your plugin and use it in both the plugin's entry component and, if you control it, the host.
+
+In TypeScript, pass your plugin's props type as a type argument to `<Plugin>` to have the custom props checked:
+
+```tsx
+import { Plugin } from '@dhis2/app-runtime/experimental'
+
+type MyPluginProps = {
+    numberToPass: string
+    callbackToPass: (args: { name: string }) => void
+}
+
+const MyApp = () => (
+    <Plugin<MyPluginProps>
+        pluginShortName="myPluginShortName"
+        numberToPass="42"
+        callbackToPass={({ name }) => console.log(`Hi ${name}!`)}
+    />
+)
+```
+
+Without a type argument, any custom props are accepted. The `PluginProps` and `PluginComponentProps<TPluginProps>` types are also exported from `@dhis2/app-runtime/experimental`.
+
+:::note Older versions
+
+In `@dhis2/app-runtime` 3.17.6 and earlier, the `Plugin` type only declared `pluginSource`, `pluginShortName`, `height`, `width`, `className`, `clientWidth` and `onLoad`, so custom props, `onError` and `showAlertsInPlugin` were rejected by the compiler, and `@dhis2/app-runtime/experimental` could only be resolved with `"moduleResolution": "bundler"` (or `node16`/`nodenext`). On those versions, cast the component: `Plugin as React.FC<React.ComponentProps<typeof Plugin> & MyPluginProps>`.
+
+:::
+
+For the props passed by the core apps, see the [Capture plugin](/docs/capture-plugins/developer/getting-started) and [Dashboard plugin](/docs/dashboard-plugins/developer/getting-started) documentation.
+
 ## Extended example
 
 See these links for an extended example of how `<Plugin>` component can be used within an [app](https://github.com/tomzemp/workingplugin/blob/plugin-wrapper-in-platform/src/App.js) and consumed within the [plugin](https://github.com/tomzemp/workingplugin/blob/plugin-wrapper-in-platform/src/Plugin.js).

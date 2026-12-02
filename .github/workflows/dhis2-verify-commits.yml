@@ -14,7 +14,8 @@ jobs:
               with:
                   node-version: 22.x
                   cache: 'yarn'
-            - run: yarn add -W @commitlint/config-conventional
+            # Pinned: config-conventional 21.3+ adds rules unknown to the commitlint bundled in pull-request-name-linter-action@v20
+            - run: yarn add -W @commitlint/config-conventional@^20
             - id: commitlint
               run: |
                   curl https://raw.githubusercontent.com/dhis2/cli-style/refs/heads/master/config/commitlint.config.js -o commitlint.config.js
