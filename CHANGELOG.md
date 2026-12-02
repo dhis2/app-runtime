@@ -1,3 +1,10 @@
+# [3.18.0](https://github.com/dhis2/app-runtime/compare/v3.17.6...v3.18.0) (2026-12-02)
+
+
+### Features
+
+* **plugin:** type custom Plugin props and resolve experimental types under node resolution ([#1448](https://github.com/dhis2/app-runtime/issues/1448)) ([3f10d24](https://github.com/dhis2/app-runtime/commit/3f10d24b67414079598d0014233aa9d6e60e1de6))
+
 ## [3.17.6](https://github.com/dhis2/app-runtime/compare/v3.17.5...v3.17.6) (2026-11-10)
 
 
