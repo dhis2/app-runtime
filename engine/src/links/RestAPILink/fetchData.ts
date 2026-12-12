@@ -16,7 +16,21 @@ const ALIAS_NOT_FOUND_MESSAGE =
 export const parseContentType = (contentType: string | null) =>
     contentType ? contentType.split(';')[0].trim().toLowerCase() : ''
 
-export const parseStatus = async (response: Response) => {
+const throwIfAborted = (error: unknown, signal?: AbortSignal | null) => {
+    const details = error as FetchErrorDetails
+    if (details?.name === 'AbortError' || signal?.aborted) {
+        throw new FetchError({
+            type: 'aborted',
+            message: 'Aborted',
+            details,
+        })
+    }
+}
+
+export const parseStatus = async (
+    response: Response,
+    signal?: AbortSignal | null
+) => {
     const accessError =
         response.status === 401 ||
         response.status === 403 ||
@@ -30,7 +44,7 @@ export const parseStatus = async (response: Response) => {
             details = await response.json()
             message = details.message
         } catch (e) {
-            // Do nothing
+            throwIfAborted(e, signal)
         }
 
         // Set a message in case of invalid json, or json without 'message' property
@@ -52,7 +66,7 @@ export const parseStatus = async (response: Response) => {
         try {
             details = await response.json()
         } catch (e) {
-            // We can leave details as is if parsing fails
+            throwIfAborted(e, signal)
         }
 
         throw new FetchError({
@@ -168,37 +182,33 @@ export function fetchData(
         : fetchDirectOrCreateAlias(url, requestOptions, refs)
 
     return fetchPromise
-
         .catch((err) => {
-            if (err?.name === 'AbortError' || requestOptions.signal?.aborted) {
-                throw new FetchError({
-                    type: 'aborted',
-                    message: 'Aborted',
-                    details: err,
-                })
-            }
+            throwIfAborted(err, requestOptions.signal)
             throw new FetchError({
                 type: 'network',
                 message: 'An unknown network error occurred',
                 details: err,
             })
         })
-        .then(parseStatus)
+        .then((response) => parseStatus(response, requestOptions.signal))
         .then(async (response) => {
             const contentType = parseContentType(
                 response.headers.get('Content-Type')
             )
 
-            // 'application/json'
-            if (contentType === 'application/json') {
-                return await response.json() // Will throw if invalid JSON!
+            // Fetch resolves at headers. Cancellation can still interrupt
+            // the body read, while other parsing errors should pass through.
+            try {
+                if (contentType === 'application/json') {
+                    return await response.json()
+                }
+                if (/^text\/[a-z0-9.-]+$/.test(contentType)) {
+                    return await response.text()
+                }
+                return await response.blob()
+            } catch (err) {
+                throwIfAborted(err, requestOptions.signal)
+                throw err
             }
-
-            // 'text/*'
-            if (/^text\/[a-z0-9.-]+$/.test(contentType)) {
-                return await response.text()
-            }
-
-            return await response.blob()
         })
 }
