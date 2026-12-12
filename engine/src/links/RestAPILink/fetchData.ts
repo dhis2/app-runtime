@@ -167,16 +167,19 @@ export function fetchData(
         ? fetchAlias(alias, requestOptions, refs)
         : fetchDirectOrCreateAlias(url, requestOptions, refs)
 
-    return fetchPromise
+    const throwIfAborted = (err: FetchErrorDetails) => {
+        if (err?.name === 'AbortError' || requestOptions.signal?.aborted) {
+            throw new FetchError({
+                type: 'aborted',
+                message: 'Aborted',
+                details: err,
+            })
+        }
+    }
 
+    return fetchPromise
         .catch((err) => {
-            if (err?.name === 'AbortError' || requestOptions.signal?.aborted) {
-                throw new FetchError({
-                    type: 'aborted',
-                    message: 'Aborted',
-                    details: err,
-                })
-            }
+            throwIfAborted(err)
             throw new FetchError({
                 type: 'network',
                 message: 'An unknown network error occurred',
@@ -189,16 +192,19 @@ export function fetchData(
                 response.headers.get('Content-Type')
             )
 
-            // 'application/json'
-            if (contentType === 'application/json') {
-                return await response.json() // Will throw if invalid JSON!
+            // Fetch resolves at headers. Cancellation can still interrupt
+            // the body read, while other parsing errors should pass through.
+            try {
+                if (contentType === 'application/json') {
+                    return await response.json()
+                }
+                if (/^text\/[a-z0-9.-]+$/.test(contentType)) {
+                    return await response.text()
+                }
+                return await response.blob()
+            } catch (err) {
+                throwIfAborted(err as FetchErrorDetails)
+                throw err
             }
-
-            // 'text/*'
-            if (/^text\/[a-z0-9.-]+$/.test(contentType)) {
-                return await response.text()
-            }
-
-            return await response.blob()
         })
 }

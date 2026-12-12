@@ -163,6 +163,55 @@ describe('networkFetch', () => {
             )
         })
 
+        it.each(['json', 'text', 'blob'])(
+            'reports an abort while reading a %s body after headers arrive',
+            async (type) => {
+                const err = new DOMException('Cancelled', 'AbortError')
+                ;(global as any).fetch = jest.fn(async () => ({
+                    ...(await mockFetch(type)),
+                    [type]: async () => {
+                        throw err
+                    },
+                }))
+
+                await expect(
+                    fetchData(type, {}, mockRefs)
+                ).rejects.toMatchObject({
+                    type: 'aborted',
+                    message: 'Aborted',
+                    details: err,
+                })
+            }
+        )
+
+        it('recognizes a custom abort reason during a body read', async () => {
+            const controller = new AbortController()
+            const reason = new Error('Cancelled by caller')
+            ;(global as any).fetch = jest.fn(async () => ({
+                ...(await mockFetch('json')),
+                json: async () => {
+                    controller.abort()
+                    throw reason
+                },
+            }))
+
+            await expect(
+                fetchData('json', { signal: controller.signal }, mockRefs)
+            ).rejects.toMatchObject({ type: 'aborted', details: reason })
+        })
+
+        it('preserves JSON parsing failures when the request was not aborted', async () => {
+            const err = new SyntaxError('Invalid JSON')
+            ;(global as any).fetch = jest.fn(async () => ({
+                ...(await mockFetch('json')),
+                json: async () => {
+                    throw err
+                },
+            }))
+
+            await expect(fetchData('json', {}, mockRefs)).rejects.toBe(err)
+        })
+
         it('Should throw a FetchError if fetch fails', () => {
             ;(global as any).fetch = jest.fn(async () => {
                 throw new Error()
